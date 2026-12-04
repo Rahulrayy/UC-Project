@@ -191,7 +191,7 @@ python src/score.py --model Qwen/Qwen2.5-0.5B-Instruct --name base05 --cond samp
 python src/score.py --model Qwen/Qwen2.5-0.5B-Instruct --adapter runs/q05_f_ft --name ft05 --cond topt --protocol ll
 ```
 
-`--cond` is one of sample, topt, fictional, rq4 and topen. `--limit 40` does a quick test on 40 items spread over the file.
+`--cond` is one of sample, topt, fictional, rq4, topen and tpara. `--limit 40` does a quick test on 40 items spread over the file.
 
 ### Training
 
@@ -212,12 +212,12 @@ python src/score.py --model Qwen/Qwen2.5-1.5B-Instruct --name base15 --cond samp
 python src/score.py --model Qwen/Qwen2.5-1.5B-Instruct --adapter vibranium-runs/q15_f_ft --name ft15_s0 --cond sample --protocol gen --sr_half --batch 8
 ```
 
-| City | SR base | SR f_ft | Gain | p | Significant |
-|---|---|---|---|---|---|
-| Beijing (trained on) | 0.137 | 0.433 | +0.296 | < 0.001 | yes |
-| London | 0.122 | 0.455 | +0.334 | < 0.001 | yes |
-| New York | 0.137 | 0.431 | +0.294 | < 0.001 | yes |
-| Paris | 0.110 | 0.443 | +0.333 | < 0.001 | yes |
+| City                 | SR base | SR f_ft | Gain   | p       | Significant |
+| -------------------- | ------- | ------- | ------ | ------- | ----------- |
+| Beijing (trained on) | 0.137   | 0.433   | +0.296 | < 0.001 | yes         |
+| London               | 0.122   | 0.455   | +0.334 | < 0.001 | yes         |
+| New York             | 0.137   | 0.431   | +0.294 | < 0.001 | yes         |
+| Paris                | 0.110   | 0.443   | +0.333 | < 0.001 | yes         |
 
 **Passed**: Beijing and all 3 unseen cities, so all experiments stay on 1.5B. p is from the cluster sign flip test in stats.py with 9,999 flips, none of which came close to the real gain, so 1/10,000 is just the smallest value it can give. One thing to keep in mind: the base model's answer couldn't be parsed on 1,705 of the 3,920 items (785 for f_ft), which is why its SR is below chance (0.25), so part of the gain is just learning the answer format. That's why ll is the main scoring. The runs took 1 h 53 min (base) and about 3 h (f_ft) on the laptop.
 
