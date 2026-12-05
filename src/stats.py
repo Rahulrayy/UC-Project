@@ -35,19 +35,24 @@ def task_mean(s, c, keep, idx=None):
     return np.mean(num[den > 0] / den[den > 0])
 
 
+def halves(s):
+    # the route and no route halves of sr, fictional and rq4 items only have the no route one
+    return [h for h in (s["sr"] & s["route"], s["sr"] & ~s["route"]) if h.any()]
+
+
 def sr(s, c, idx=None):
     # sr is the mean of the route and no route halves
-    return 0.5 * task_mean(s, c, s["sr"] & s["route"], idx) + 0.5 * task_mean(s, c, s["sr"] & ~s["route"], idx)
+    return np.mean([task_mean(s, c, h, idx) for h in halves(s)])
 
 
 def sr_weights(s):
     # item weights so that sr is a plain weighted sum on the full sample which the sign flip test needs
     w = np.zeros(len(s["ids"]))
-    for keep in [s["sr"] & s["route"], s["sr"] & ~s["route"]]:
+    for keep in halves(s):
         tasks = np.unique(s["task"][keep])
         for t in tasks:
             sel = keep & (s["task"] == t)
-            w[sel] = 0.5 / len(tasks) * s["w"][sel] / s["w"][sel].sum()
+            w[sel] = 1 / len(halves(s)) / len(tasks) * s["w"][sel] / s["w"][sel].sum()
     return w
 
 
@@ -67,7 +72,7 @@ def bootstrap(s, stat, runs, B=10000, seed=0):
             picks += list(rng.choice(cl, size=len(cl), replace=True))
         idx = np.concatenate([s["members"][c] for c in picks])
         reps.append(stat(avg, idx))
-    lo, hi = np.percentile(reps, [2.5, 97.5])
+    lo, hi = np.percentile(reps, [2.5, 97.5], axis=0)   # works for one number or a list of numbers
     return est, lo, hi
 
 

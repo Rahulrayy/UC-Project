@@ -1,0 +1,59 @@
+check 1, reworded distance questions with and without the road distance tasks
+
+all distance: 3998 items
+  acc f0 D         0.259 [0.246, 0.271]
+  acc f0 opt       0.254 [0.240, 0.267]
+  acc f0 para      0.255 [0.239, 0.270]
+  acc ft D         0.882 [0.867, 0.896]
+  acc ft opt       0.280 [0.261, 0.299]
+  acc ft para      0.279 [0.263, 0.296]
+  acc notask D     0.507 [0.491, 0.523]
+  acc notask opt   0.277 [0.262, 0.292]
+  acc notask para  0.283 [0.269, 0.298]
+  acc fair D       0.405 [0.389, 0.421]
+  acc fair opt     0.371 [0.355, 0.387]
+  acc fair para    0.335 [0.321, 0.351]
+  acc full D       0.882 [0.870, 0.894]
+  acc full opt     0.274 [0.256, 0.293]
+  acc full para    0.276 [0.258, 0.294]
+  ft - f0 para     0.024 [0.003, 0.046]  p=0.0230
+  fair - f0 para   0.081 [0.063, 0.099]  p=0.0001
+  fair - ft para   0.056 [0.034, 0.079]  p=0.0001
+  ft - f0 opt      0.026 [0.004, 0.049]  p=0.0169
+  fair - f0 opt    0.117 [0.099, 0.135]  p=0.0001
+
+without aoi2rd_dis and poi2rd_dis: 2398 items
+  acc f0 D         0.299 [0.281, 0.317]
+  acc f0 opt       0.255 [0.239, 0.272]
+  acc f0 para      0.256 [0.235, 0.277]
+  acc ft D         0.876 [0.857, 0.893]
+  acc ft opt       0.291 [0.267, 0.314]
+  acc ft para      0.295 [0.273, 0.317]
+  acc notask D     0.516 [0.495, 0.538]
+  acc notask opt   0.285 [0.266, 0.304]
+  acc notask para  0.290 [0.272, 0.308]
+  acc fair D       0.451 [0.432, 0.471]
+  acc fair opt     0.410 [0.390, 0.431]
+  acc fair para    0.345 [0.325, 0.366]
+  acc full D       0.875 [0.859, 0.891]
+  acc full opt     0.281 [0.258, 0.305]
+  acc full para    0.285 [0.262, 0.308]
+  ft - f0 para     0.039 [0.011, 0.066]  p=0.0055
+  fair - f0 para   0.090 [0.064, 0.114]  p=0.0001
+  fair - ft para   0.050 [0.021, 0.080]  p=0.0008
+  ft - f0 opt      0.036 [0.008, 0.063]  p=0.0104
+  fair - f0 opt    0.155 [0.130, 0.179]  p=0.0001
+
+check 2, city image and urban semantics without the duplicate answer items
+  base P_ll    CI  all 0.275  without dup 0.277  change +0.003  dup items 67, of them correct 0
+  base P_ll    US  all 0.478  without dup 0.478  change +0.000  dup items 0, of them correct 0
+  ft s0 P_ll   CI  all 0.423  without dup 0.434  change +0.011  dup items 67, of them correct 0
+  ft s0 P_ll   US  all 0.485  without dup 0.485  change +0.000  dup items 0, of them correct 0
+  ft s1 P_ll   CI  all 0.422  without dup 0.434  change +0.012  dup items 67, of them correct 0
+  ft s1 P_ll   US  all 0.483  without dup 0.483  change +0.000  dup items 0, of them correct 0
+  ft s2 P_ll   CI  all 0.419  without dup 0.430  change +0.011  dup items 67, of them correct 1
+  ft s2 P_ll   US  all 0.476  without dup 0.476  change +0.000  dup items 0, of them correct 0
+  base P_gen   CI  all 0.258  without dup 0.260  change +0.002  dup items 67, of them correct 0
+  base P_gen   US  all 0.459  without dup 0.459  change +0.000  dup items 0, of them correct 0
+  ft s0 P_gen  CI  all 0.410  without dup 0.421  change +0.011  dup items 67, of them correct 0
+  ft s0 P_gen  US  all 0.483  without dup 0.483  change +0.000  dup items 0, of them correct 0

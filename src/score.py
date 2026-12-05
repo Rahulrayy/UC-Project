@@ -175,6 +175,8 @@ ap.add_argument("--protocol", required=True, choices=["ll", "gen", "open"])
 ap.add_argument("--answer_suffix", action="store_true", help="the paper flag include_answer_prompt_final")
 ap.add_argument("--limit", type=int, default=0, help="only n items spread over the file for a quick test")
 ap.add_argument("--sr_half", action="store_true", help="only half the sr rows for a quicker reproduction check")
+ap.add_argument("--skip_sr", action="store_true", help="only city image and urban semantics")
+ap.add_argument("--rag", action="store_true", help="rq4 only, puts the coordinates of both places before the question")
 ap.add_argument("--batch", type=int, default=16)
 args = ap.parse_args()
 
@@ -191,6 +193,14 @@ if args.sr_half:
         for r in rng.sample(sorted(groups[key]), len(groups[key]) // 2):
             keep.add((key[0], key[1], key[2], r))
     items = [it for it in items if it["group"] == "SR" and (it["city"], it["shape"], it["kind"], it["row"]) in keep]
+if args.skip_sr:
+    items = [it for it in items if it["group"] != "SR"]
+if args.rag:
+    # the looked up coordinates of both places go in front, origin_xy is always the place after from
+    for it in items:
+        o, t = it["origin_xy"], it["target_xy"]
+        it["question"] = (f"The place after 'from' is at longitude {o[0]}, latitude {o[1]}. "
+                          f"The other place is at longitude {t[0]}, latitude {t[1]}.\n" + it["question"])
 if args.limit:
     items = items[::len(items) // args.limit][:args.limit]   # every kth item so a quick test still covers all tasks
 tok = AutoTokenizer.from_pretrained(args.model, padding_side="left")

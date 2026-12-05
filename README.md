@@ -191,7 +191,7 @@ python src/score.py --model Qwen/Qwen2.5-0.5B-Instruct --name base05 --cond samp
 python src/score.py --model Qwen/Qwen2.5-0.5B-Instruct --adapter runs/q05_f_ft --name ft05 --cond topt --protocol ll
 ```
 
-`--cond` is one of sample, topt, fictional, rq4, topen and tpara. `--limit 40` does a quick test on 40 items spread over the file.
+`--cond` is one of sample, topt, fictional, rq4, topen and tpara. `--limit 40` does a quick test on 40 items spread over the file. `--skip_sr` leaves out the SR items (used for the gen run on City Image and Urban Semantics), and `--rag` (rq4 only) puts the coordinates of both places in front of the question, which is the retrieval version of the base model for RQ4.
 
 ### Training
 
@@ -221,6 +221,25 @@ python src/score.py --model Qwen/Qwen2.5-1.5B-Instruct --adapter vibranium-runs/
 
 **Passed**: Beijing and all 3 unseen cities, so all experiments stay on 1.5B. p is from the cluster sign flip test in stats.py with 9,999 flips, none of which came close to the real gain, so 1/10,000 is just the smallest value it can give. One thing to keep in mind: the base model's answer couldn't be parsed on 1,705 of the 3,920 items (785 for f_ft), which is why its SR is below chance (0.25), so part of the gain is just learning the answer format. That's why ll is the main scoring. The runs took 1 h 53 min (base) and about 3 h (f_ft) on the laptop.
 
+### Results and analysis
+
+The 1.5B models were trained and scored on vibranium, the results are in `score_results/` as `<model>__<cond>__<protocol>.jsonl` (base15, ft15_s0/s1/s2, notask15, fair15, full15 on every test). Then from the repo root:
+
+```
+python src/rq4_gis.py
+python src/score.py --model Qwen/Qwen2.5-1.5B-Instruct --name base15_rag --cond rq4 --protocol ll --rag
+python src/analyze.py
+python src/figures.py
+```
+
+- `rq4_gis.py`: the classic GIS baseline for RQ4. Direction is the compass bearing between the two coordinates, distance is the straight line times a detour (circuity) factor fitted on Beijing only (1.32), then the closest option is picked. Writes `score_results/gis__rq4__gis.jsonl`.
+- `analyze.py`: every RQ1 to RQ4 number with a 95% cluster bootstrap CI (10,000 resamples of seeds and then origin clusters per city, 1 km grid cells for RQ4) and a cluster sign flip p value, for all cities, Beijing and the 3 unseen cities. Secondary tests get a Holm correction and comparisons with one seed models get the extra seed check from the plan. Accuracy is averaged over tasks like in the paper. Writes `analysis/rq_results.csv`, takes about 15 minutes (`python src/analyze.py 200` is a quick test).
+- `figures.py`: the plots in `analysis/figures/`.
+- `tpara_agreement.py`: reads the hand check in `paraphrases/tpara_check.csv` (1/0 or yes/no per paraphrase) and prints how many keep the meaning, per task. If a second annotator column is filled it also prints Cohen's kappa. Result: 84/100 keep the meaning; all 16 failures are road distance items (`*2rd_dis`), where the paraphrase turned a plain distance into a walking distance along the road.
+- `robustness.py`: two checks, output in `analysis/robustness.txt`. (1) The reworded distance results without the two road distance tasks: same picture, f_FT about 0.30 on reworded questions and f_fair still ahead of base and f_FT. (2) City Image without the 67 items that have two identical correct options (65 zero-length `road_length` items, E13): City Image changes by at most 0.012, Urban Semantics is unchanged.
+
+The scripts that checked the problems in the released data before the project started are in `analysis/audit/`. Run them from the `data/` folder, e.g. `python ../analysis/audit/sr_shortcut.py`.
+
 ### utils.py
 
 Shared stuff: paths, loaders for the json and csv files, the token estimate, grouping training items by source, the answer gap, the parser that finds the origin place in a question, and `map_open` for the T_open answers. The parser counts brackets because some place names have brackets in them, e.g. "Gowanus Expressway (HOV)".
@@ -232,6 +251,9 @@ lit/          paper, proposal, pitch slides
 src/          the scripts
 configs/      training settings for llamafactory
 paraphrases/  the T_para paraphrases and the hand check sheet
+vibranium-runs/  the trained LoRA adapters
+score_results/   the scored answers of every model on every test
+analysis/     the results table, figures and the audit scripts
 data/         dataset (not in git)
 data/built/   generated files (not in git)
 ```
